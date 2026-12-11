@@ -1,46 +1,57 @@
 from pathlib import Path
 
-from sophios.api.python.workflow import Step, Workflow
+from sophios.api.python import Step, Tool, Workflow
+from sophios.api.python.types import Outputs
+
+REPO = Path(__file__).resolve().parent.parent
+ADAPTERS = REPO / 'cwl_adapters'
+SOPHIOS_ADAPTERS = REPO.parent / 'sophios' / 'cwl_adapters'
 
 
 def workflow() -> Workflow:
-    bbbcdownload = Step(clt_path='cwl_adapters/bbbcdownload.cwl')
-    # NOTE: object fields monkey patched at runtime from *.cwl file
-    bbbcdownload.name = 'BBBC001'
-    bbbcdownload.outDir = Path('bbbcdownload.outDir')
+    bbbcdownload = Step('bbbcdownload', Tool.load(ADAPTERS / 'bbbcdownload.cwl')).bind(
+        name='BBBC001',
+        outDir=Path('bbbcdownload.outDir'),
+    )
 
-    subdirectory = Step(clt_path='../sophios/cwl_adapters/subdirectory.cwl')
-    subdirectory.directory = bbbcdownload.outDir
-    subdirectory.glob_pattern = 'bbbcdownload.outDir/BBBC/BBBC001/raw/Images/human_ht29_colon_cancer_1_images/'
+    subdirectory = Step('subdirectory', Tool.load(SOPHIOS_ADAPTERS / 'subdirectory.cwl')).bind(
+        directory=bbbcdownload.outputs.outDir,
+        glob_pattern='bbbcdownload.outDir/BBBC/BBBC001/raw/Images/human_ht29_colon_cancer_1_images/',
+    )
 
-    filerenaming = Step(clt_path='cwl_adapters/file-renaming.cwl')
     # NOTE: FilePattern {} syntax shadows python f-string {} syntax
-    filerenaming.filePattern = '.*_{row:c}{col:dd}f{f:dd}d{channel:d}.tif'
-    filerenaming.inpDir = subdirectory.subdirectory
-    filerenaming.outDir = Path('file-renaming.outDir')
-    filerenaming.outFilePattern = 'x{row:dd}_y{col:dd}_p{f:dd}_c{channel:d}.tif'
+    filerenaming = Step('filerenaming', Tool.load(ADAPTERS / 'file-renaming.cwl')).bind(
+        filePattern='.*_{row:c}{col:dd}f{f:dd}d{channel:d}.tif',
+        inpDir=subdirectory.outputs.subdirectory,
+        outDir=Path('file-renaming.outDir'),
+        outFilePattern='x{row:dd}_y{col:dd}_p{f:dd}_c{channel:d}.tif',
+    )
 
-    omeconverter = Step(clt_path='cwl_adapters/ome-converter.cwl')
-    omeconverter.inpDir = filerenaming.outDir
-    omeconverter.filePattern = '.*.tif'
-    omeconverter.outDir = Path('omeconverter.outDir')
+    omeconverter = Step('omeconverter', Tool.load(ADAPTERS / 'ome-converter.cwl')).bind(
+        inpDir=filerenaming.outputs.outDir,
+        filePattern='.*.tif',
+        outDir=Path('omeconverter.outDir'),
+    )
 
-    montage = Step(clt_path='cwl_adapters/montage.cwl')
-    montage.inpDir = omeconverter.outDir
-    montage.filePattern = 'x00_y03_p{p:dd}_c0.ome.tif'
-    montage.layout = 'p'
-    montage.outDir = Path('montage.outDir')
+    montage = Step('montage', Tool.load(ADAPTERS / 'montage.cwl')).bind(
+        inpDir=omeconverter.outputs.outDir,
+        filePattern='x00_y03_p{p:dd}_c0.ome.tif',
+        layout='p',
+        outDir=Path('montage.outDir'),
+    )
 
-    image_assembler = Step(clt_path='cwl_adapters/image_assembler.cwl')
-    image_assembler.stitchPath = montage.outDir
-    image_assembler.imgPath = omeconverter.outDir
-    image_assembler.outDir = Path('image_assembler.outDir')
+    image_assembler = Step('image_assembler', Tool.load(ADAPTERS / 'image_assembler.cwl')).bind(
+        stitchPath=montage.outputs.outDir,
+        imgPath=omeconverter.outputs.outDir,
+        outDir=Path('image_assembler.outDir'),
+    )
 
-    precompute_slide = Step(clt_path='cwl_adapters/precompute_slide.cwl')
-    precompute_slide.inpDir = image_assembler.outDir
-    precompute_slide.pyramidType = 'Zarr'
-    precompute_slide.imageType = 'Intensity'
-    precompute_slide.outDir = Path('precompute_slide.outDir')
+    precompute_slide = Step('precompute_slide', Tool.load(ADAPTERS / 'precompute_slide.cwl')).bind(
+        inpDir=image_assembler.outputs.outDir,
+        pyramidType='Zarr',
+        imageType='Intensity',
+        outDir=Path('precompute_slide.outDir'),
+    )
 
     steps = [bbbcdownload,
              subdirectory,
@@ -49,14 +60,9 @@ def workflow() -> Workflow:
              montage,
              image_assembler,
              precompute_slide]
-    filename = 'bbbc_py'  # .yml
-    viz = Workflow(steps, filename)
-    return viz
+    # Two steps make a `preview_json` nobody reads, so the outputs are named here.
+    return Workflow('bbbc_py', steps=steps, outputs=Outputs(outDir=precompute_slide.outputs.outDir))
 
-
-viz = workflow()
-viz.compile() # Do NOT .run() here
 
 if __name__ == '__main__':
-    viz = workflow()
-    viz.run()  # .run() here, inside main
+    workflow().run()
