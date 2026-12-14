@@ -1,7 +1,6 @@
 from pathlib import Path
 
-from sophios.api.python import Step, Tool, Workflow
-from sophios.api.python.types import Outputs
+from sophios.api.python import Outputs, Step, Tool, Workflow
 
 REPO = Path(__file__).resolve().parent.parent
 ADAPTERS = REPO / 'cwl_adapters'
