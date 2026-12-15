@@ -3,12 +3,12 @@ from pathlib import Path
 from sophios.api.python import Step, Tool, Workflow
 
 REPO = Path(__file__).resolve().parent.parent
-ADAPTERS = REPO / 'cwl_adapters'
+TOOLS = REPO / 'tools'
 IMAGES = 'BBBC/BBBC001/raw/Images/human_ht29_colon_cancer_1_images'
 
 
 def _download() -> Step:
-    return Step('bbbcdownload', Tool.load(ADAPTERS / 'bbbcdownload.cwl')).bind(
+    return Step('bbbcdownload', Tool.load(TOOLS / 'bbbcdownload.wic')).bind(
         name='BBBC001',
         outDir=Path('bbbcdownload.outDir'),
     )
@@ -16,7 +16,7 @@ def _download() -> Step:
 
 def _rename(images: object) -> Step:
     # NOTE: FilePattern {} syntax shadows python f-string {} syntax
-    return Step('filerenaming', Tool.load(ADAPTERS / 'file-renaming.cwl')).bind(
+    return Step('filerenaming', Tool.load(TOOLS / 'file_renaming.wic')).bind(
         filePattern='.*_{row:c}{col:dd}f{f:dd}d{channel:d}.tif',
         inpDir=images,
         outDir=Path('file-renaming.outDir'),

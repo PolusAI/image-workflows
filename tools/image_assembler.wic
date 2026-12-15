@@ -1,0 +1,24 @@
+tool: image_assembler
+container: vjaganat90/image-assembler-tool:1.4.4-dev0
+inputs:
+  stitchPath: Dir
+  imgPath: Dir
+  timesliceNaming: Opt(Bool)
+  preview: Opt(Bool)
+  outDir: Dir
+outputs:
+  outDir: Dir = glob("{outDir.basename}")
+  assembled_image: Opt(File(image/tiff/ome)) = glob("*.ome.tif")
+  preview_json: Opt(File(data/json)) = glob("preview.json")
+stage:
+  - input: stitchPath
+    as: "{stitchPath.basename}"
+  - input: outDir
+    as: "{outDir.basename}"
+    writable: true
+entrypoint: >-
+  --imgPath {imgPath}
+  --outDir {outDir}
+  {preview: --preview}
+  --stitchPath {stitchPath}
+  {timesliceNaming: --timesliceNaming}

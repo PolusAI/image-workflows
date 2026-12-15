@@ -1,0 +1,28 @@
+tool: montage
+container: vjaganat90/montage-tool:0.5.3-dev0
+inputs:
+  inpDir: Dir
+  filePattern: String
+  layout: Opt(String)
+  gridSpacing: Opt(Int)
+  imageSpacing: Opt(Int)
+  flipAxis: Opt(String)
+  preview: Opt(Bool)
+  outDir: Dir
+outputs:
+  outDir: Dir = glob("{outDir.basename}")
+  global_positions: Opt(File) = glob("{outDir.basename}/img-global-positions-0.txt")
+  preview_json: Opt(File(data/json)) = glob("preview.json")
+stage:
+  - input: outDir
+    as: "{outDir.basename}"
+    writable: true
+entrypoint: >-
+  --filePattern {filePattern}
+  {flipAxis: --flipAxis {flipAxis}}
+  {gridSpacing: --gridSpacing {gridSpacing}}
+  {imageSpacing: --imageSpacing {imageSpacing}}
+  --inpDir {inpDir}
+  {layout: --layout {layout}}
+  --outDir {outDir}
+  {preview: --preview}
