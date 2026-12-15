@@ -1,0 +1,14 @@
+tool: bbbcdownload
+container: vjaganat90/bbbc-download-plugin:0.1.1-dev1
+needs:
+  network: true
+inputs:
+  name: String
+  outDir: Dir
+outputs:
+  outDir: Dir = glob("{outDir.basename}")
+stage:
+  - input: outDir
+    as: "{outDir.basename}"
+    writable: true
+entrypoint: "--name {name} --outDir {outDir}"

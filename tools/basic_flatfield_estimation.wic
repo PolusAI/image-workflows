@@ -1,0 +1,26 @@
+tool: basic_flatfield_estimation
+container: vjaganat90/basic-flatfield-estimation-tool:2.1.6-dev0
+needs:
+  gpus: 1
+  gpu_runtime: "11.4"
+inputs:
+  inpDir: Dir
+  getDarkfield: Opt(Bool)
+  filePattern: Opt(String)
+  groupBy: Opt(String)
+  preview: Opt(Bool)
+  outDir: Dir
+outputs:
+  outDir: Dir = glob("{outDir.basename}")
+  preview_json: Opt(File(data/json)) = glob("preview.json")
+stage:
+  - input: outDir
+    as: "{outDir.basename}"
+    writable: true
+entrypoint: >-
+  {filePattern: --filePattern {filePattern}}
+  {getDarkfield: --getDarkfield}
+  {groupBy: --groupBy {groupBy}}
+  --inpDir {inpDir}
+  --outDir {outDir}
+  {preview: --preview}

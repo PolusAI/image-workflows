@@ -1,0 +1,20 @@
+tool: precompute_slide
+container: vjaganat90/precompute-slide-tool:1.7.3-dev1
+inputs:
+  inpDir: Dir
+  pyramidType: String
+  imageType: String
+  filePattern: Opt(String)
+  outDir: Dir
+outputs:
+  outDir: Dir = glob("{outDir.basename}")
+stage:
+  - input: outDir
+    as: "{outDir.basename}"
+    writable: true
+entrypoint: >-
+  {filePattern: --filePattern {filePattern}}
+  --imageType {imageType}
+  --inpDir {inpDir}
+  --outDir {outDir}
+  --pyramidType {pyramidType}

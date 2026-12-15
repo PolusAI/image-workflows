@@ -1,0 +1,13 @@
+tool: ome_converter
+container: vjaganat90/ome-converter-tool:0.3.5-dev0
+inputs:
+  inpDir: Dir
+  filePattern: String
+  outDir: Dir
+outputs:
+  outDir: Dir = glob("{outDir.basename}")
+stage:
+  - input: outDir
+    as: "{outDir.basename}"
+    writable: true
+entrypoint: "--filePattern {filePattern} --inpDir {inpDir} --outDir {outDir}"

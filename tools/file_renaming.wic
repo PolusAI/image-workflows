@@ -1,0 +1,23 @@
+tool: file_renaming
+container: vjaganat90/file-renaming-tool:0.2.6-dev0
+inputs:
+  inpDir: Dir
+  filePattern: String
+  mapDirectory: Opt(Bool)
+  preview: Opt(Bool)
+  outFilePattern: String
+  outDir: Dir
+outputs:
+  outDir: Dir = glob("{outDir.basename}")
+  preview_json: Opt(File(data/json)) = glob("preview.json")
+stage:
+  - input: outDir
+    as: "{outDir.basename}"
+    writable: true
+entrypoint: >-
+  --filePattern {filePattern}
+  --inpDir {inpDir}
+  {mapDirectory: --mapDirectory}
+  --outDir {outDir}
+  --outFilePattern {outFilePattern}
+  {preview: --preview}
