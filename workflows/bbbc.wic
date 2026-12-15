@@ -1,49 +1,45 @@
+workflow: bbbc
 steps:
   bbbcdownload:
+    run: ../cwl_adapters/bbbcdownload.cwl
     in:
-      name: !ii BBBC001
-      outDir: !ii bbbcdownload.outDir
-    out:
-    - outDir: !& bbbcdownload.outDir
+      name: BBBC001
+      outDir: bbbcdownload.outDir
   subdirectory:
+    run: std/subdirectory
     in:
-      directory: !* bbbcdownload.outDir
-      glob_pattern: !ii bbbcdownload.outDir/BBBC/BBBC001/raw/Images/human_ht29_colon_cancer_1_images/
-    out:
-    - subdirectory: !& subdirectory.subdirectory
-  file-renaming:
+      glob_pattern: BBBC/BBBC001/raw/Images/human_ht29_colon_cancer_1_images
+  file_renaming:
+    run: ../cwl_adapters/file-renaming.cwl
     in:
-      filePattern: !ii .*_{row:c}{col:dd}f{f:dd}d{channel:d}.tif
-      inpDir: !* subdirectory.subdirectory
-      outDir: !ii file-renaming.outDir
-      outFilePattern: !ii x{row:dd}_y{col:dd}_p{f:dd}_c{channel:d}.tif
-    out:
-    - outDir: !& file-renaming.outDir
-  ome-converter:
+      filePattern: '.*_{row:c}{col:dd}f{f:dd}d{channel:d}.tif'
+      outDir: file-renaming.outDir
+      outFilePattern: 'x{row:dd}_y{col:dd}_p{f:dd}_c{channel:d}.tif'
+  ome_converter:
+    run: ../cwl_adapters/ome-converter.cwl
     in:
-      filePattern: !ii .*.tif
-      inpDir: !* file-renaming.outDir
-      outDir: !ii omeconverter.outDir
+      filePattern: '.*.tif'
+      outDir: omeconverter.outDir
     out:
-    - outDir: !& omeconverter.outDir
+      outDir: !& ome_dir
   montage:
+    run: ../cwl_adapters/montage.cwl
     in:
-      filePattern: !ii x00_y03_p{p:dd}_c0.ome.tif
-      inpDir: !* omeconverter.outDir
-      layout: !ii p
-      outDir: !ii montage.outDir
-    out:
-    - outDir: !& montage.outDir
+      filePattern: 'x00_y03_p{p:dd}_c0.ome.tif'
+      layout: p
+      outDir: montage.outDir
   image_assembler:
+    run: ../cwl_adapters/image_assembler.cwl
     in:
-      imgPath: !* omeconverter.outDir
-      outDir: !ii image_assembler.outDir
-      stitchPath: !* montage.outDir
-    out:
-    - outDir: !& image_assembler.outDir
+      imgPath: !* ome_dir
+      outDir: image_assembler.outDir
   precompute_slide:
+    run: ../cwl_adapters/precompute_slide.cwl
     in:
-      imageType: !ii Intensity
-      inpDir: !* image_assembler.outDir
-      outDir: !ii precompute_slide.outDir
-      pyramidType: !ii Zarr
+      imageType: Intensity
+      outDir: precompute_slide.outDir
+      pyramidType: Zarr
+    out:
+      outDir: !& slide_dir
+outputs:
+  outDir: !* slide_dir
