@@ -4,7 +4,6 @@ from sophios.api.python import Outputs, Step, Tool, Workflow
 
 REPO = Path(__file__).resolve().parent.parent
 ADAPTERS = REPO / 'cwl_adapters'
-SOPHIOS_ADAPTERS = REPO.parent / 'sophios' / 'cwl_adapters'
 
 
 def workflow() -> Workflow:
@@ -13,9 +12,9 @@ def workflow() -> Workflow:
         outDir=Path('bbbcdownload.outDir'),
     )
 
-    subdirectory = Step('subdirectory', Tool.load(SOPHIOS_ADAPTERS / 'subdirectory.cwl')).bind(
+    subdirectory = Step('subdirectory', Tool.load('std/subdirectory')).bind(
         directory=bbbcdownload.outputs.outDir,
-        glob_pattern='bbbcdownload.outDir/BBBC/BBBC001/raw/Images/human_ht29_colon_cancer_1_images/',
+        glob_pattern='BBBC/BBBC001/raw/Images/human_ht29_colon_cancer_1_images',
     )
 
     # NOTE: FilePattern {} syntax shadows python f-string {} syntax

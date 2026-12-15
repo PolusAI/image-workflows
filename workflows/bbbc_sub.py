@@ -4,8 +4,7 @@ from sophios.api.python import Step, Tool, Workflow
 
 REPO = Path(__file__).resolve().parent.parent
 ADAPTERS = REPO / 'cwl_adapters'
-SOPHIOS_ADAPTERS = REPO.parent / 'sophios' / 'cwl_adapters'
-IMAGES = 'bbbcdownload.outDir/BBBC/BBBC001/raw/Images/human_ht29_colon_cancer_1_images/'
+IMAGES = 'BBBC/BBBC001/raw/Images/human_ht29_colon_cancer_1_images'
 
 
 def _download() -> Step:
@@ -27,7 +26,7 @@ def _rename(images: object) -> Step:
 
 def workflow() -> Workflow:
     bbbcdownload = _download()
-    subdirectory = Step('subdirectory', Tool.load(SOPHIOS_ADAPTERS / 'subdirectory.cwl')).bind(
+    subdirectory = Step('subdirectory', Tool.load('std/subdirectory')).bind(
         directory=bbbcdownload.outputs.outDir,
         glob_pattern=IMAGES,
     )
@@ -39,7 +38,7 @@ def workflow2() -> Workflow:
     """The same pipeline with the subdirectory step wrapped in a sub-workflow."""
     bbbcdownload = _download()
     # The sub-workflow leaves `directory` unbound, so it becomes the sub-workflow's own input.
-    inner = Step('subdirectory', Tool.load(SOPHIOS_ADAPTERS / 'subdirectory.cwl')).bind(glob_pattern=IMAGES)
+    inner = Step('subdirectory', Tool.load('std/subdirectory')).bind(glob_pattern=IMAGES)
     subworkflow = Step('subworkflow', Workflow('bbbc_sub_sub_py', steps=[inner])).bind(
         directory=bbbcdownload.outputs.outDir,
     )
